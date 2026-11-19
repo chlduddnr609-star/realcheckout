@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RealCheckout — 2026 EU &amp; US duty/fee simulator</title>
+<meta name="description" content="See what you'll actually pay before you hit Buy. 2026 EU &amp; US duty, handling fee, VAT and courier fee simulator for cross-border shopping." />
+<meta name="theme-color" content="#0d1220" />
+<meta property="og:title" content="RealCheckout — see the real total before you buy" />
+<meta property="og:description" content="2026 EU €3 flat duty + €2 handling fee, US $800 de minimis gone. Estimate the real total at your door in 5 seconds." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="RealCheckout" />
+<meta property="og:url" content="https://chlduddnr609-star.github.io/realcheckout/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="RealCheckout — see the real total before you buy" />
+<meta name="twitter:description" content="2026 EU €3 flat duty + €2 handling fee, US $800 de minimis gone. Estimate the real total at your door in 5 seconds." />
+<style>
+  :root{
+    --ink:#0d1220; --ink-2:#1a2236; --muted:#5b6478; --muted-2:#8a93a6;
+    --paper:#ffffff; --bg:#f4f6fb; --line:#e4e8f0; --line-strong:#cfd6e4;
+    --accent:#2f5bff; --accent-soft:#eaf0ff; --warn:#d94a22; --warn-soft:#fdf0ec;
+    --ok:#0f9d6b; --ok-soft:#e8f7f1; --gold:#b8860b;
+    --shadow:0 14px 40px rgba(16,24,40,.07);
+    --radius:18px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); background:var(--bg);
+    background-image:
+      radial-gradient(920px 420px at 12% -8%, #e6ecff 0%, rgba(230,236,255,0) 62%),
+      radial-gradient(760px 380px at 96% 0%, #fdeee6 0%, rgba(253,238,230,0) 60%);
+    background-repeat:no-repeat;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 64px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 6px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.01em}
+  .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:0 0 auto}
+  .mark svg{width:17px;height:17px}
+  .brand small{display:block;font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .top-note{font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
+  @media (max-width:640px){ .top-note{display:none} }
+
+  /* ---------- hero ---------- */
+  .hero{padding:26px 0 20px;max-width:760px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid #d8e2ff;
+    padding:6px 11px;border-radius:999px}
+  h1{font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.028em;margin:16px 0 10px;font-weight:800}
+  h1 em{font-style:normal;color:var(--accent)}
+  .sub{color:var(--muted);font-size:15.5px;margin:0;max-width:640px}
+
+  /* ---------- presets ---------- */
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+  .preset{
+    font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--paper);
+    border:1px solid var(--line-strong);border-radius:999px;padding:9px 15px;cursor:pointer;
+    transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;white-space:nowrap;
+    box-shadow:0 1px 0 rgba(16,24,40,.03)
+  }
+  .preset:hover{transform:translateY(-1px);border-color:#b9c4d8;box-shadow:0 6px 16px rgba(16,24,40,.07)}
+  .preset:focus-visible{outline:3px solid #b9c9ff;outline-offset:2px}
+  .preset.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:18px;align-items:start}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel{padding:22px}
+  .panel h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:700}
+
+  /* ---------- form ---------- */
+  .segmented{display:flex;gap:4px;background:#f1f4f9;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}
+  .segmented button{
+    flex:1;font:inherit;font-size:13.5px;font-weight:650;color:var(--muted);background:transparent;border:0;
+    padding:9px 8px;border-radius:9px;cursor:pointer
+  }
+  .segmented button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+  .segmented button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){ .row{grid-template-columns:1fr} }
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .hint{display:block;font-size:12px;color:var(--muted-2);margin-top:5px;letter-spacing:0;text-transform:none;font-weight:500}
+  .input, select.input{
+    width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fbfcfe;
+    border:1px solid var(--line-strong);border-radius:11px;padding:11px 12px;appearance:none
+  }
+  select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%235b6478' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+  .input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,91,255,.13);background:#fff}
+  .money{position:relative}
+  .money span.unit{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;font-weight:600}
+  .money .input{padding-left:32px;font-variant-numeric:tabular-nums}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  .stepper{display:flex;align-items:center;background:#fbfcfe;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden}
+  .stepper button{width:42px;height:44px;border:0;background:transparent;font-size:19px;color:var(--ink-2);cursor:pointer;line-height:1}
+  .stepper button:hover{background:#eef2f9}
+  .stepper button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .stepper input{flex:1;min-width:0;border:0;text-align:center;font:inherit;font-size:15px;font-weight:700;background:transparent;padding:11px 0;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stepper input:focus{outline:none}
+
+  .switch{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;cursor:pointer}
+  .switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .track{flex:0 0 auto;width:40px;height:23px;border-radius:999px;background:#ccd4e2;position:relative;transition:background .15s ease;margin-top:1px}
+  .track::after{content:"";position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:transform .15s ease}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(17px)}
+  .switch input:focus-visible + .track{outline:3px solid #b9c9ff;outline-offset:2px}
+  .switch .sw-text{font-size:13.5px;font-weight:650;color:var(--ink)}
+  .switch .sw-text small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+
+  .between{height:1px;background:var(--line);margin:18px 0}
+  .sec-label{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+
+  /* ---------- receipt ---------- */
+  .receipt{position:sticky;top:16px;overflow:hidden;display:flex;flex-direction:column}
+  @media (max-width:900px){ .receipt{position:static} }
+  .receipt-head{background:var(--ink);color:#fff;padding:18px 22px 16px}
+  .receipt-head .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .receipt-head h3{margin:0;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#9fb0d6;font-weight:700}
+  .regime{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+  .regime.flat{background:#1f3d8f;color:#cfe0ff}
+  .regime.adval{background:#5a2a12;color:#ffd9c7}
+  .regime.us{background:#123f38;color:#c6f5e6}
+  .receipt-total{font-size:38px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .receipt-sub{font-size:12.5px;color:#9fb0d6}
+  .receipt-body{padding:6px 22px 22px}
+  .lines{margin:8px 0 0;padding:0;list-style:none;font-family:var(--mono);font-size:13px}
+  .lines li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);color:var(--ink-2)}
+  .lines li .k{color:var(--muted);font-family:system-ui,sans-serif;font-size:13px}
+  .lines li .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lines li.big .k{color:var(--ink);font-weight:650}
+  .lines li.big .v{font-weight:750}
+  .lines li.new .k::after{content:"NEW 2026";font-family:system-ui,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.08em;
+    color:var(--warn);background:var(--warn-soft);border:1px solid #f6d4c8;border-radius:5px;padding:1.5px 5px;margin-left:7px;vertical-align:1px}
+  .lines li.muted .k,.lines li.muted .v{color:var(--muted-2)}
+  .sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:2px solid var(--ink)}
+  .sum .label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .sum .amount{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .hidden{margin-top:12px;background:var(--warn-soft);border:1px solid #f6d4c8;border-radius:12px;padding:12px 14px}
+  .hidden .n{font-size:20px;font-weight:800;color:var(--warn);letter-spacing:-.02em}
+  .hidden .t{font-size:12.5px;color:#8b3a1c}
+  .hidden.zero{background:var(--ok-soft);border-color:#c6ecdc}
+  .hidden.zero .n{color:var(--ok)} .hidden.zero .t{color:#0c6d4d}
+
+  /* ---------- tips ---------- */
+  .section{margin-top:30px}
+  .section > h2{font-size:19px;letter-spacing:-.02em;margin:0 0 4px;font-weight:780}
+  .section > p.lead{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media (max-width:860px){ .tips{grid-template-columns:1fr} }
+  .tip{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:16px 16px 14px;box-shadow:0 6px 20px rgba(16,24,40,.04)}
+  .tip .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .tip h3{font-size:15px;margin:6px 0 6px;letter-spacing:-.01em;line-height:1.3}
+  .tip p{margin:0;font-size:13px;color:var(--muted)}
+  .tip .save{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:800;color:var(--ok);background:var(--ok-soft);border:1px solid #c6ecdc;border-radius:8px;padding:4px 9px}
+  .tip.best{border-left-color:var(--ok)}
+  .tip.best .tag{color:var(--ok)}
+
+  /* ---------- checklist ---------- */
+  .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:780px){ .checks{grid-template-columns:1fr} }
+  details.shop{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:0;overflow:hidden}
+  details.shop summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:14px}
+  details.shop summary::-webkit-details-marker{display:none}
+  details.shop summary:focus-visible{outline:3px solid #b9c9ff;outline-offset:-3px}
+  details.shop summary .pill{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:#f1f4f9;color:var(--muted);border:1px solid var(--line)}
+  details.shop[open] summary .pill{background:var(--accent-soft);color:var(--accent);border-color:#d8e2ff}
+  details.shop .body{padding:0 16px 15px;font-size:13px;color:var(--muted)}
+  details.shop .body b{color:var(--ink-2);font-weight:650}
+
+  /* ---------- timeline ---------- */
+  .time{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media (max-width:860px){ .time{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:520px){ .time{grid-template-columns:1fr} }
+  .time div{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px}
+  .time .d{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700}
+  .time .h{font-size:13.5px;font-weight:700;margin:5px 0 4px;line-height:1.3}
+  .time .p{font-size:12px;color:var(--muted)}
+
+  /* ---------- feedback ---------- */
+  .feedback{
+    margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 22px;
+    background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--radius);
+    padding:20px 22px;box-shadow:var(--shadow)
+  }
+  .feedback .fbTxt{max-width:640px}
+  .feedback h2{font-size:16.5px;margin:0 0 5px;letter-spacing:-.012em}
+  .feedback p{margin:0;color:var(--muted);font-size:13.5px}
+  .fbBtn{
+    display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:700;
+    color:#fff;background:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:11px 18px;
+    text-decoration:none;white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease;
+    box-shadow:0 1px 0 rgba(16,24,40,.06)
+  }
+  .fbBtn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(16,24,40,.18)}
+  .fbBtn svg{width:15px;height:15px;flex:0 0 auto}
+  @media (max-width:640px){
+    .feedback{padding:18px;flex-direction:column;align-items:stretch}
+    .fbBtn{justify-content:center}
+  }
+
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
+  footer b{color:var(--ink-2)}
+  .assump{margin-top:8px;font-size:11.5px;color:var(--muted-2)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .hidden-block[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2h12l1 4H5l1-4z"/><path d="M5 6v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"/>
+          <path d="M9 11h6"/><path d="M9 15h4"/>
+        </svg>
+      </span>
+      <div>RealCheckout<small>duty &amp; fee simulator</small></div>
+    </div>
+    <div class="top-note">2026 rules · EU &amp; US<br><span id="ruleStamp">EU €3 + €2 · US $800 gone</span></div>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">2026 rules are live</span>
+    <h1>See what you'll <em>actually pay</em> — before you hit Buy.</h1>
+    <p class="sub">A €12 Temu cart does not cost €12 any more. Since 1 July 2026 the EU charges a flat €3 duty per different item type, and since 1 November a €2 handling fee on top. In the US the $800 de&nbsp;minimis exemption ended on 29 August 2025. Estimate the real total at your door in five seconds.</p>
+  </section>
+
+  <div class="presets" role="group" aria-label="Quick examples">
+    <button class="preset" type="button" data-preset="temu">Temu €12 · 3 different items</button>
+    <button class="preset" type="button" data-preset="ali">AliExpress €35 · 1 item</button>
+    <button class="preset" type="button" data-preset="shein">Shein €89 · 5 items</button>
+    <button class="preset" type="button" data-preset="us">US order $45 from China</button>
+  </div>
+
+  <div class="grid">
+    <!-- ==================== FORM ==================== -->
+    <form class="card panel" id="calcForm" novalidate>
+      <h2>Your order</h2>
+
+      <div class="segmented" role="group" aria-label="Destination region">
+        <button type="button" id="tabEU" aria-pressed="true">EU</button>
+        <button type="button" id="tabUK" aria-pressed="false">UK</button>
+        <button type="button" id="tabUS" aria-pressed="false">US</button>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="country">Destination</label>
+          <select class="input" id="country">
+            <option value="DE" selected>Germany — VAT 19%</option>
+            <option value="FR">France — VAT 20%</option>
+            <option value="IE">Ireland — VAT 23%</option>
+            <option value="NL">Netherlands — VAT 21%</option>
+            <option value="IT">Italy — VAT 22%</option>
+            <option value="ES">Spain — VAT 21%</option>
+            <option value="BE">Belgium — VAT 21%</option>
+            <option value="AT">Austria — VAT 20%</option>
+            <option value="PL">Poland — VAT 23%</option>
+            <option value="SE">Sweden — VAT 25%</option>
+            <option value="DK">Denmark — VAT 25%</option>
+            <option value="FI">Finland — VAT 25.5%</option>
+            <option value="PT">Portugal — VAT 23%</option>
+            <option value="GR">Greece — VAT 24%</option>
+            <option value="CZ">Czechia — VAT 21%</option>
+            <option value="HU">Hungary — VAT 27%</option>
+            <option value="RO">Romania — VAT 21%</option>
+            <option value="SK">Slovakia — VAT 23%</option>
+            <option value="HR">Croatia — VAT 25%</option>
+            <option value="SI">Slovenia — VAT 22%</option>
+            <option value="BG">Bulgaria — VAT 20%</option>
+            <option value="EE">Estonia — VAT 22%</option>
+            <option value="LV">Latvia — VAT 21%</option>
+            <option value="LT">Lithuania — VAT 21%</option>
+            <option value="LU">Luxembourg — VAT 17%</option>
+            <option value="MT">Malta — VAT 18%</option>
+            <option value="CY">Cyprus — VAT 19%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="origin">Ships from</label>
+          <select class="input" id="origin">
+            <option value="CN" selected>China</option>
+            <option value="US">United States</option>
+            <option value="GB">United Kingdom</option>
+            <option value="other">Other non-EU country</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="goods">Item price <span id="curHint">(what the shop shows)</span></label>
+          <div class="money"><span class="unit" id="goodsUnit">€</span>
+            <input class="input" id="goods" type="number" inputmode="decimal" min="0" step="0.01" value="12" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="shipping">Shipping paid at checkout</label>
+          <div class="money"><span class="unit" id="shipUnit">€</span>
+            <input class="input" id="shipping" type="number" inputmode="decimal" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field" id="catsField">
+        <label for="cats">Different item types in the parcel</label>
+        <div class="stepper">
+          <button type="button" id="catsDown" aria-label="One fewer item type">−</button>
+          <input id="cats" type="number" min="1" max="20" step="1" value="3" aria-describedby="catsHint" />
+          <button type="button" id="catsUp" aria-label="One more item type">+</button>
+        </div>
+        <span class="hint" id="catsHint">Each <b>different product type</b> counts once — 10 identical pens = 1 type, 3 different tops = 3 types.</span>
+      </div>
+
+      <div class="between"></div>
+
+      <!-- EU / UK specific -->
+      <div id="euBlock">
+        <p class="sec-label">VAT &amp; courier</p>
+        <label class="switch" for="vatPrepaid">
+          <input type="checkbox" id="vatPrepaid" checked />
+          <span class="track" aria-hidden="true"></span>
+          <span class="sw-text">VAT is charged at checkout (IOSS / DDP)
+            <small>On: VAT is already inside the price you saw, and no courier advance fee. Off: the courier bills you the VAT plus an advance fee at the door.</small>
+          </span>
+        </label>
+
+        <div class="field" style="margin-top:14px">
+          <label for="courier">Courier advance fee (if billed later)</label>
+          <select class="input" id="courier">
+            <option value="0">None / not charged</option>
+            <option value="5">€5 — small parcel</option>
+            <option value="8">€8 — typical express</option>
+            <option value="10" selected>€10 — DHL / DPD range</option>
+            <option value="15">€15 — express + disbursement %</option>
+          </select>
+        </div>
+
+        <div class="field hidden-block" id="taricField" hidden>
+          <label for="taric">Duty rate over the threshold (TARIC)</label>
+          <select class="input" id="taric">
+            <option value="0">0% — books, printed paper</option>
+            <option value="2">2% — furniture</option>
+            <option value="4.7">4.7% — electronics</option>
+            <option value="6.5">6.5% — cosmetics</option>
+            <option value="12" selected>12% — clothing</option>
+            <option value="17">17% — footwear</option>
+          </select>
+          <span class="hint">Typical rates only — the real rate depends on the product's TARIC code.</span>
+        </div>
+      </div>
+
+      <!-- US specific -->
+      <div id="usBlock" hidden>
+        <p class="sec-label">Duty &amp; entry</p>
+        <div class="field">
+          <label for="dutyRate">Estimated duty rate</label>
+          <select class="input" id="dutyRate">
+            <option value="30" selected>30% — China-origin goods (estimate)</option>
+            <option value="20">20% — other origins (estimate)</option>
+            <option value="15">15% — lower-tariff origin</option>
+            <option value="0">0% — duty-free origin</option>
+          </select>
+          <span class="hint">Applies to the goods value. Rates depend on origin, product and the trade actions in force — treat it as an estimate.</span>
+        </div>
+        <label class="switch" for="ddp">
+          <input type="checkbox" id="ddp" />
+          <span class="track" aria-hidden="true"></span>
+          <span class="sw-text">Duties are included at checkout (DDP)
+            <small>On: the seller files the entry, no brokerage at the door. Off: the carrier invoices duty plus a customs entry fee (DDU).</small>
+          </span>
+        </label>
+        <div class="field" style="margin-top:14px">
+          <label for="brokerage">Carrier customs entry fee (if billed later)</label>
+          <select class="input" id="brokerage">
+            <option value="0">None / included</option>
+            <option value="15">$15 — standard entry</option>
+            <option value="25" selected>$25 — formal entry</option>
+            <option value="35">$35 — formal entry + advance</option>
+          </select>
+        </div>
+      </div>
+    </form>
+
+    <!-- ==================== RECEIPT ==================== -->
+    <aside class="card receipt" aria-live="polite">
+      <div class="receipt-head">
+        <div class="row1">
+          <h3>Estimated at your door</h3>
+          <span class="regime flat" id="regime">Under €150 · flat duty</span>
+        </div>
+        <div class="receipt-total" id="totalBig">€0.00</div>
+        <div class="receipt-sub" id="totalSub">Shown price €12.00 · at your door €0.00</div>
+      </div>
+      <div class="receipt-body">
+        <ul class="lines" id="lines"></ul>
+        <div class="sum">
+          <span class="label">You actually pay</span>
+          <span class="amount" id="sumTotal">€0.00</span>
+        </div>
+        <div class="hidden" id="hiddenBox">
+          <div class="n" id="hiddenPct">+0%</div>
+          <div class="t" id="hiddenText">Hidden cost above the shown price.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== TIPS ==================== -->
+  <section class="section" aria-labelledby="tipsH">
+    <h2 id="tipsH">How to save</h2>
+    <p class="lead">Calculated from your own cart — not generic advice.</p>
+    <div class="tips" id="tips"></div>
+  </section>
+
+  <!-- ==================== CHECKLIST ==================== -->
+  <section class="section" aria-labelledby="checkH">
+    <h2 id="checkH">Before you tap Buy — 3 checks</h2>
+    <p class="lead">Whether the shop prepays the tax decides who sends you a bill later. Open the checkout and look for these lines.</p>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <!-- ==================== TIMELINE ==================== -->
+  <section class="section" aria-labelledby="timeH">
+    <h2 id="timeH">What changed, and when</h2>
+    <p class="lead">Every date that moved the price of a small parcel.</p>
+    <div class="time">
+      <div>
+        <div class="d">2025-08-29</div>
+        <div class="h">US ends the $800 de minimis</div>
+        <div class="p">Every country loses the duty-free low-value route; duty now applies to small parcels.</div>
+      </div>
+      <div>
+        <div class="d">2026-07-01</div>
+        <div class="h">EU €3 flat duty per item type</div>
+        <div class="p">The €150 duty exemption is gone. Consignments up to €150 pay a flat €3 per different item type.</div>
+      </div>
+      <div>
+        <div class="d">2026-11-01</div>
+        <div class="h">EU €2 handling fee added</div>
+        <div class="p">A Union handling fee of €2 per different item type applies on top of the €3.</div>
+      </div>
+      <div>
+        <div class="d">2028-07-01</div>
+        <div class="h">EU flat duty ends</div>
+        <div class="p">The temporary €3 is replaced by normal tariff rates once the EU Customs Data Hub for e-commerce runs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FEEDBACK ==================== -->
+  <section class="feedback" aria-labelledby="fbH">
+    <div class="fbTxt">
+      <h2 id="fbH">Tell us what you actually paid</h2>
+      <p>Spotted a different courier fee or want another country added? Leave feedback on GitHub — receipts from real orders keep these estimates honest.</p>
+    </div>
+    <a class="fbBtn" id="feedbackLink" href="https://github.com/chlduddnr609-star/realcheckout/issues/1" target="_blank" rel="noopener noreferrer">
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      Feedback on GitHub →
+    </a>
+  </section>
+
+  <footer>
+    <b>Estimates based on 2026 EU/US rules; check checkout DDP/IOSS terms.</b>
+    Figures are estimates for planning, not a customs decision. Duty is legally declared by the seller or importer, so what you pay depends on how the shop ships (IOSS / DDP) and on the product's tariff classification. VAT rates are EU standard rates; reduced rates exist for some goods. Courier advance fees vary by carrier and country.
+    <div class="assump" id="assump">Assumptions: EU duty base = item price + international shipping (CIF); the €150 check uses that same base; VAT base = duty base + duty; the €2 handling fee applies from 1 November 2026. US duty base = item price.</div>
+  </footer>
+</div>
+
+<script>
+/* ==== RC ENGINE START ==== */
+/* Pure calculation engine — no DOM, no Intl, no network. */
+var RC = (function () {
+  var EU_VAT = {
+    AT: 20, BE: 21, BG: 20, HR: 25, CY: 19, CZ: 21, DK: 25, EE: 22, FI: 25.5, FR: 20,
+    DE: 19, GR: 24, HU: 27, IE: 23, IT: 22, LV: 21, LT: 21, LU: 17, MT: 18, NL: 21,
+    PL: 23, PT: 23, RO: 21, SK: 23, SI: 22, ES: 21, SE: 25
+  };
+  var FLAT_DUTY = 3;        // €3 per distinct item type, consignments up to €150 (from 2026-07-01)
+  var HANDLING = 2;         // €2 Union handling fee per distinct item type (from 2026-11-01)
+  var EU_THRESHOLD = 150;   // €150
+  var UK_THRESHOLD = 135;   // £135
+  var UK_VAT = 20;
+
+  function num(v) {
+    var n = typeof v === 'number' ? v : parseFloat(v);
+    return isFinite(n) ? n : 0;
+  }
+  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function clampCats(c) {
+    var n = Math.round(num(c));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 20) n = 20;
+    return n;
+  }
+
+  /* ---------- EU ---------- */
+  function calcEU(o) {
+    o = o || {};
+    var goods = Math.max(0, num(o.goods));
+    var shipping = Math.max(0, num(o.shipping));
+    var cats = clampCats(o.cats);
+    var vatRatePct = o.vatRatePct == null ? (EU_VAT[o.country] || 20) : num(o.vatRatePct);
+    var vatRate = vatRatePct / 100;
+    var cif = r2(goods + shipping);
+    var overThreshold = cif > EU_THRESHOLD;
+
+    var duty = overThreshold ? r2(cif * num(o.taricRate) / 100) : r2(FLAT_DUTY * cats);
+    var includeHandling = o.includeHandling !== false;
+    var handling = includeHandling ? r2(HANDLING * cats) : 0;
+
+    var vatBase = r2(cif + duty);
+    var prepaid = !!o.vatPrepaid;
+    var vat = prepaid ? 0 : r2(vatBase * vatRate);
+    var courier = prepaid ? 0 : Math.max(0, r2(num(o.courierFee)));
+
+    var total = r2(goods + shipping + duty + handling + vat + courier);
+    var shown = r2(goods + shipping);
+    var hidden = r2(total - shown);
+    var hiddenPct = shown > 0 ? r2(hidden / shown * 100) : 0;
+
+    return {
+      region: 'EU', currency: 'EUR', country: o.country || 'DE',
+      goods: goods, shipping: shipping, cats: cats, cif: cif,
+      overThreshold: overThreshold, threshold: EU_THRESHOLD,
+      duty: duty, handling: handling, vat: vat, vatBase: vatBase,
+      vatRatePct: vatRatePct, vatPrepaid: prepaid, courier: courier,
+      total: total, shown: shown, hidden: hidden, hiddenPct: hiddenPct,
+      regime: overThreshold ? 'adval' : 'flat'
+    };
+  }
+
+  /* ---------- UK (£135 rule) ---------- */
+  function calcUK(o) {
+    o = o || {};
+    var goods = Math.max(0, num(o.goods));
+    var shipping = Math.max(0, num(o.shipping));
+    var cats = clampCats(o.cats);
+    var cif = r2(goods + shipping);
+    var overThreshold = cif > UK_THRESHOLD;
+    var duty = overThreshold ? r2(cif * num(o.taricRate) / 100) : 0;
+    var prepaid = !!o.vatPrepaid;
+    var vat = prepaid ? 0 : r2((cif + duty) * (UK_VAT / 100));
+    var courier = prepaid ? 0 : Math.max(0, r2(num(o.courierFee)));
+    var handling = 0;
+    var total = r2(goods + shipping + duty + handling + vat + courier);
+    var shown = r2(goods + shipping);
+    var hidden = r2(total - shown);
+    var hiddenPct = shown > 0 ? r2(hidden / shown * 100) : 0;
+    return {
+      region: 'UK', currency: 'GBP', country: 'GB',
+      goods: goods, shipping: shipping, cats: cats, cif: cif,
+      overThreshold: overThreshold, threshold: UK_THRESHOLD,
+      duty: duty, handling: handling, vat: vat, vatBase: r2(cif + duty),
+      vatRatePct: UK_VAT, vatPrepaid: prepaid, courier: courier,
+      total: total, shown: shown, hidden: hidden, hiddenPct: hiddenPct,
+      regime: overThreshold ? 'adval' : 'flat'
+    };
+  }
+
+  /* ---------- US ---------- */
+  function calcUS(o) {
+    o = o || {};
+    var goods = Math.max(0, num(o.goods));
+    var shipping = Math.max(0, num(o.shipping));
+    var cats = clampCats(o.cats);
+    var ratePct = num(o.dutyRate);
+    var ddp = !!o.ddp;
+    var duty = r2(goods * ratePct / 100);
+    var brokerage = ddp ? 0 : Math.max(0, r2(num(o.brokerage)));
+    var vat = 0, handling = 0, courier = 0;
+    var total = r2(goods + shipping + duty + brokerage);
+    var shown = r2(goods + shipping);
+    var hidden = r2(total - shown);
+    var hiddenPct = shown > 0 ? r2(hidden / shown * 100) : 0;
+    return {
+      region: 'US', currency: 'USD', country: 'US',
+      goods: goods, shipping: shipping, cats: cats, cif: r2(goods + shipping),
+      overThreshold: false, threshold: null,
+      dutyRatePct: ratePct, duty: duty, handling: handling, vat: vat,
+      vatRatePct: 0, vatPrepaid: ddp, courier: 0, brokerage: brokerage,
+      total: total, shown: shown, hidden: hidden, hiddenPct: hiddenPct,
+      regime: 'us'
+    };
+  }
+
+  /* ---------- savings tips ---------- */
+  function tips(res, o) {
+    o = o || {};
+    var out = [];
+    if (res.region === 'EU' || res.region === 'UK') {
+      if (!res.overThreshold && res.cats > 1) {
+        out.push({
+          rank: 1, key: 'merge', tag: 'Same-type bundle',
+          title: 'Cut the item types, not the items',
+          body: 'The charge is per different product type, not per piece. ' + res.cats +
+                ' types cost €' + r2(res.cats * (FLAT_DUTY + HANDLING)).toFixed(2) +
+                ' in duty and fees; the same style bought as one type would cost €' +
+                r2(FLAT_DUTY + HANDLING).toFixed(2) + '.',
+          save: r2((FLAT_DUTY + HANDLING) * (res.cats - 1))
+        });
+      }
+      if (res.region === 'EU' && res.overThreshold) {
+        var flatWould = r2(FLAT_DUTY * res.cats + (o.includeHandling === false ? 0 : HANDLING * res.cats));
+        var extra = r2(res.duty - flatWould);
+        if (extra > 0) {
+          out.push({
+            rank: 2, key: 'threshold', tag: 'Crossed €150',
+            title: 'Your parcel left the flat-fee zone',
+            body: 'Up to €150 the duty would be only €' + flatWould.toFixed(2) +
+                  ' for ' + res.cats + ' item type(s). Above €150, normal tariff duty applies instead — here €' +
+                  res.duty.toFixed(2) + ' at ' + num(o.taricRate) + '%.',
+            save: extra
+          });
+        }
+      }
+      if (!res.vatPrepaid) {
+        out.push({
+          rank: 3, key: 'ioss', tag: 'Prepay at checkout',
+          title: 'Pick a shop that collects VAT (IOSS)',
+          body: 'You still owe the same VAT, but it sits inside the price you see — and the courier no longer bills you an advance fee at the door.',
+          save: r2(res.courier)
+        });
+        out.push({
+          rank: 9, key: 'local', tag: 'Different seller',
+          title: 'Compare a seller shipping from inside the EU',
+          body: 'Nothing is due at import: no duty, no handling fee, no courier advance fee. The EU price already includes VAT — compare that shelf price with this total before switching.',
+          save: r2(res.duty + res.handling + res.courier)
+        });
+      } else {
+        out.push({
+          rank: 9, key: 'local', tag: 'Different seller',
+          title: 'Compare a seller shipping from inside the EU',
+          body: 'Nothing is due at import on an EU-to-EU order: no duty, no handling fee, no courier advance fee. Compare that shelf price with this total before switching.',
+          save: r2(res.duty + res.handling)
+        });
+      }
+      if (!res.overThreshold) {
+        var room = r2(res.threshold - res.cif);
+        out.push({
+          rank: 4, key: 'headroom', tag: 'Threshold headroom',
+          title: 'You have ' + (res.region === 'UK' ? '£' : '€') + room.toFixed(2) + ' of room',
+          body: 'Below ' + (res.region === 'UK' ? '£135' : '€150') +
+                ' the charge stays flat; once the item price plus shipping passes it, normal tariff duty applies to the whole order. Watch that line if you add one more item.',
+          save: 0
+        });
+      }
+      out.push({
+        rank: 12, key: 'vatrate', tag: 'VAT rate',
+        title: 'Check whether your goods get a reduced VAT rate',
+        body: 'Standard rates are used here. Books, food, some children\u2019s goods and other categories can carry a reduced rate in your country — that changes the VAT part of this estimate.',
+        save: 0
+      });
+    } else {
+      if (!o.ddp) {
+        out.push({
+          rank: 1, key: 'ddp', tag: 'DDP at checkout',
+          title: 'Choose the seller that includes duties',
+          body: 'A DDP checkout folds the duty in and the seller files the entry, so the carrier does not add its own customs entry fee on delivery.',
+          save: r2(res.brokerage)
+        });
+        out.push({
+          rank: 2, key: 'onebox', tag: 'One parcel',
+          title: 'Consolidate into a single shipment',
+          body: 'Each parcel that arrives DDU can trigger its own customs entry fee. Two separate parcels can mean two fees.',
+          save: r2(res.brokerage)
+        });
+      }
+      out.push({
+        rank: 3, key: 'origin', tag: 'Origin matters',
+        title: 'Compare the same product from another origin',
+        body: 'Duty is charged on the goods value at the origin-specific rate. The same item from a lower-tariff origin can cost less at the door than a cheaper listing from a high-tariff one.',
+        save: 0
+      });
+      out.push({
+        rank: 4, key: 'hs', tag: 'Tariff line',
+        title: 'Ask which tariff line the item falls on',
+        body: 'The rate follows the product\u2019s HS/HTS code as well as its origin, and the table moves with each trade action. If the shop cannot say, budget with the higher rate.',
+        save: 0
+      });
+      out.push({
+        rank: 12, key: 'salestax', tag: 'Sales tax',
+        title: 'State sales tax is a separate line',
+        body: 'Marketplaces normally collect state sales tax at checkout. It is not a duty, but it is part of what leaves your account \u2014 and it is not included in this estimate.',
+        save: 0
+      });
+    }
+    out.sort(function (a, b) { return (a.rank - b.rank) || (b.save - a.save); });
+    return out;
+  }
+
+  /* ---------- dispatch ---------- */
+  function calc(o) {
+    var region = (o && o.region) || 'EU';
+    var res;
+    if (region === 'US') res = calcUS(o);
+    else if (region === 'UK') res = calcUK(o);
+    else res = calcEU(o);
+    res.tips = tips(res, o);
+    return res;
+  }
+
+  return {
+    EU_VAT: EU_VAT, FLAT_DUTY: FLAT_DUTY, HANDLING: HANDLING,
+    EU_THRESHOLD: EU_THRESHOLD, UK_THRESHOLD: UK_THRESHOLD,
+    calc: calc, calcEU: calcEU, calcUK: calcUK, calcUS: calcUS, tips: tips, r2: r2
+  };
+})();
+/* ==== RC ENGINE END ==== */
+</script>
+
+<script>
+/* ---------- UI wiring ---------- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { region: 'EU' };
+
+  var SYM = { EUR: '€', USD: '$', GBP: '£' };
+  var LOCALE = { EUR: 'en-IE', USD: 'en-US', GBP: 'en-GB' };
+
+  function money(v, cur) {
+    var sym = SYM[cur] || '€';
+    var abs = Math.abs(v);
+    var body = abs.toLocaleString(LOCALE[cur] || 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (v < 0 ? '-' : '') + sym + body;
+  }
+
+  function readForm() {
+    return {
+      region: state.region,
+      country: $('country').value,
+      origin: $('origin').value,
+      goods: $('goods').value,
+      shipping: $('shipping').value,
+      cats: $('cats').value,
+      vatPrepaid: $('vatPrepaid').checked,
+      courierFee: $('courier').value,
+      taricRate: $('taric').value,
+      includeHandling: true,
+      dutyRate: $('dutyRate').value,
+      ddp: $('ddp').checked,
+      brokerage: $('brokerage').value
+    };
+  }
+
+  function clearPreset() {
+    var els = document.querySelectorAll('.preset');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('active');
+  }
+
+  function setRegion(r) {
+    clearPreset();
+    state.region = r;
+    $('tabEU').setAttribute('aria-pressed', String(r === 'EU'));
+    $('tabUK').setAttribute('aria-pressed', String(r === 'UK'));
+    $('tabUS').setAttribute('aria-pressed', String(r === 'US'));
+    $('euBlock').hidden = (r === 'US');
+    $('usBlock').hidden = (r !== 'US');
+    $('catsField').hidden = (r === 'US');
+    // destination list / currency hint
+    var countrySel = $('country');
+    if (r === 'US') {
+      if (countrySel.options.length && countrySel.options[0].value !== 'US') {
+        countrySel.innerHTML = '<option value="US" selected>United States — no federal VAT</option>';
+      }
+      $('goodsUnit').textContent = '$'; $('shipUnit').textContent = '$';
+      $('curHint').textContent = '(what the shop shows)';
+    } else if (r === 'UK') {
+      countrySel.innerHTML = '<option value="GB" selected>United Kingdom — VAT 20%</option>';
+      $('goodsUnit').textContent = '£'; $('shipUnit').textContent = '£';
+      $('curHint').textContent = '(what the shop shows)';
+    } else {
+      if (!countrySel.querySelector('option[value="DE"]')) {
+        countrySel.innerHTML = EU_OPTIONS;
+      }
+      $('goodsUnit').textContent = '€'; $('shipUnit').textContent = '€';
+      $('curHint').textContent = '(what the shop shows)';
+    }
+    render();
+  }
+
+  var EU_OPTIONS = $('country').innerHTML;
+
+  function render() {
+    var f = readForm();
+    var res = RC.calc(f);
+    var cur = res.currency;
+
+    // currency symbol units
+    $('goodsUnit').textContent = SYM[cur];
+    $('shipUnit').textContent = SYM[cur];
+
+    // regime pill
+    var pill = $('regime');
+    if (res.region === 'US') {
+      pill.className = 'regime us'; pill.textContent = 'US · duty on every parcel';
+    } else if (res.overThreshold) {
+      pill.className = 'regime adval';
+      pill.textContent = (res.region === 'UK' ? 'Over £135' : 'Over €150') + ' · normal tariff';
+    } else {
+      pill.className = 'regime flat';
+      pill.textContent = (res.region === 'UK' ? 'Under £135' : 'Under €150') + ' · flat duty';
+    }
+
+    // build receipt lines
+    var html = '';
+    html += line('Item price (shown)', money(res.goods, cur), false);
+    if (res.shipping > 0) html += line('Shipping (shown)', money(res.shipping, cur), false);
+
+    if (res.region === 'US') {
+      html += line('Duty ' + res.dutyRatePct + '% of goods', money(res.duty, cur), true, 'new');
+      if (res.brokerage > 0) html += line('Carrier customs entry fee', money(res.brokerage, cur), false);
+      if (res.brokerage === 0) html += line('Carrier customs entry fee', 'included (DDP)', false, 'muted');
+    } else {
+      if (res.overThreshold) {
+        html += line('Import duty (tariff rate)', money(res.duty, cur), true, 'new');
+      } else if (res.region === 'UK') {
+        html += line('Import duty', '£0 (under £135)', false, 'muted');
+      } else {
+        html += line('Duty €3 × ' + res.cats + ' item type' + (res.cats > 1 ? 's' : ''), money(res.duty, cur), true, 'new');
+      }
+      if (res.handling > 0) {
+        html += line('Handling €2 × ' + res.cats + ' item type' + (res.cats > 1 ? 's' : ''), money(res.handling, cur), true, 'new');
+      }
+      if (res.vatPrepaid) {
+        html += line('Import VAT (' + res.vatRatePct + '%)', 'prepaid at checkout', false, 'muted');
+      } else {
+        html += line('Import VAT ' + res.vatRatePct + '%', money(res.vat, cur), false);
+      }
+      if (res.courier > 0) html += line('Courier advance fee', money(res.courier, cur), false);
+      if (res.vatPrepaid) html += line('Courier advance fee', 'not charged', false, 'muted');
+    }
+    $('lines').innerHTML = html;
+
+    $('totalBig').textContent = money(res.total, cur);
+    $('totalSub').textContent = 'Shown price ' + money(res.shown, cur) + ' → at your door ' + money(res.total, cur);
+    $('sumTotal').textContent = money(res.total, cur);
+
+    var hbox = $('hiddenBox');
+    if (res.hidden > 0.004) {
+      hbox.className = 'hidden';
+      $('hiddenPct').textContent = '+' + res.hiddenPct.toFixed(1) + '%';
+      $('hiddenText').textContent = 'Hidden cost above the shown price: ' + money(res.hidden, cur) +
+        ' — ' + extrasText(res, cur);
+    } else {
+      hbox.className = 'hidden zero';
+      $('hiddenPct').textContent = 'No hidden cost';
+      $('hiddenText').textContent = 'Nothing extra at the door under these terms.';
+    }
+
+    // tariff field only matters above the threshold (EU/UK)
+    $('taricField').hidden = !(res.region !== 'US' && res.overThreshold);
+
+    // tips
+    var tips = res.tips || [];
+    var thtml = '';
+    for (var i = 0; i < Math.min(3, tips.length); i++) {
+      var t = tips[i];
+      thtml += '<div class="tip' + (i === 0 && t.save > 0 ? ' best' : '') + '">' +
+        '<div class="tag">' + esc(t.tag) + '</div>' +
+        '<h3>' + esc(t.title) + '</h3>' +
+        '<p>' + esc(t.body) + '</p>' +
+        (t.save > 0.004 ? '<span class="save">saves about ' + money(t.save, cur) + '</span>' : '') +
+        '</div>';
+    }
+    $('tips').innerHTML = thtml;
+
+    // shareable hash
+    try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(f))); } catch (e) {}
+  }
+
+  function extrasText(res, cur) {
+    var parts = [];
+    if (res.duty > 0) parts.push('duty ' + money(res.duty, cur));
+    if (res.handling > 0) parts.push('handling ' + money(res.handling, cur));
+    if (res.vat > 0) parts.push('VAT ' + money(res.vat, cur));
+    if (res.courier > 0) parts.push('courier fee ' + money(res.courier, cur));
+    if (res.brokerage > 0) parts.push('entry fee ' + money(res.brokerage, cur));
+    return parts.join(' + ') + '.';
+  }
+
+  function line(k, v, big, cls) {
+    return '<li class="' + (big ? 'big ' : '') + (cls || '') + '"><span class="k">' + esc(k) +
+      '</span><span class="v">' + esc(v) + '</span></li>';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ---------- platform checklist ---------- */
+  var SHOPS = [
+    { n: 'Temu', pill: 'EU: VAT usually prepaid',
+      b: 'At the EU checkout the tax line is normally already inside the price (IOSS). Look for <b>“tax included”</b> and whether <b>duty</b> is listed as collected. If duty is not shown, the €3 + €2 per item type can still be collected on delivery.' },
+    { n: 'AliExpress', pill: 'VAT prepaid · duty varies',
+      b: 'EU orders usually show VAT collected at checkout; whether duties are included depends on the shipping option and the seller. Choose shipping options that say <b>duties included / DDP</b> if you want the price to be final.' },
+    { n: 'Shein', pill: 'DDP on most EU routes',
+      b: 'Most EU orders are sold with tax and duty folded into the checkout total. Check the order summary for an <b>import charges</b> line before paying — if it is missing, expect a courier invoice.' },
+    { n: 'Amazon (export to EU/US)', pill: 'Import fees deposit',
+      b: 'Amazon often collects an <b>Import Fees Deposit</b> at checkout and refunds the difference if the actual duty is lower. On US marketplaces, check whether the listing is <b>sold/shipped by Amazon</b> (DDP) or a third-party seller (often DDU).' },
+    { n: 'eBay', pill: 'GSP routes prepay',
+      b: 'Listings that go through the Global Shipping Programme usually show import charges upfront. Private sellers shipping direct rarely do — assume DDU and add the courier entry fee.' },
+    { n: 'Independent shops', pill: 'Ask for DDP in writing',
+      b: 'Small shops often ship DDU without saying so. One message before paying — <b>“Do you ship DDP with duties prepaid?”</b> — is cheaper than a courier invoice plus its advance fee.' }
+  ];
+  var ch = '';
+  for (var i = 0; i < SHOPS.length; i++) {
+    var s = SHOPS[i];
+    ch += '<details class="shop"><summary><span>' + esc(s.n) + '</span><span class="pill">' +
+      esc(s.pill) + '</span></summary><div class="body">' + s.b + '</div></details>';
+  }
+  $('checks').innerHTML = ch;
+
+  /* ---------- presets ---------- */
+  var PRESETS = {
+    temu: { region: 'EU', country: 'DE', goods: 12, shipping: 0, cats: 3, vatPrepaid: true, courier: '10', taricRate: '12', dutyRate: '30', ddp: false, brokerage: '25' },
+    ali: { region: 'EU', country: 'IE', goods: 35, shipping: 3, cats: 1, vatPrepaid: false, courier: '10', taricRate: '12', dutyRate: '30', ddp: false, brokerage: '25' },
+    shein: { region: 'EU', country: 'FR', goods: 89, shipping: 0, cats: 5, vatPrepaid: true, courier: '10', taricRate: '12', dutyRate: '30', ddp: false, brokerage: '25' },
+    us: { region: 'US', country: 'US', goods: 45, shipping: 8, cats: 2, vatPrepaid: false, courier: '10', taricRate: '12', dutyRate: '30', ddp: false, brokerage: '25' }
+  };
+
+  function applyPreset(name, btn) {
+    var p = PRESETS[name];
+    if (!p) return;
+    var els = document.querySelectorAll('.preset');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('active');
+    if (btn) btn.classList.add('active');
+    // region first (it rewrites the country list)
+    setRegion(p.region);
+    if (p.region === 'EU') $('country').value = p.country;
+    $('goods').value = p.goods;
+    $('shipping').value = p.shipping;
+    $('cats').value = p.cats;
+    $('vatPrepaid').checked = !!p.vatPrepaid;
+    $('courier').value = p.courier;
+    $('taric').value = p.taricRate;
+    $('dutyRate').value = p.dutyRate;
+    $('ddp').checked = !!p.ddp;
+    $('brokerage').value = p.brokerage;
+    render();
+  }
+  var pbtns = document.querySelectorAll('.preset');
+  for (var i = 0; i < pbtns.length; i++) {
+    (function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset'), b); });
+    })(pbtns[i]);
+  }
+
+  /* ---------- events ---------- */
+  $('tabEU').addEventListener('click', function () { setRegion('EU'); });
+  $('tabUK').addEventListener('click', function () { setRegion('UK'); });
+  $('tabUS').addEventListener('click', function () { setRegion('US'); });
+  $('catsUp').addEventListener('click', function () {
+    clearPreset();
+    var v = Math.min(20, (parseInt($('cats').value, 10) || 1) + 1); $('cats').value = v; render();
+  });
+  $('catsDown').addEventListener('click', function () {
+    clearPreset();
+    var v = Math.max(1, (parseInt($('cats').value, 10) || 1) - 1); $('cats').value = v; render();
+  });
+  ['goods', 'shipping', 'cats', 'country', 'origin', 'vatPrepaid', 'courier', 'taric', 'dutyRate', 'ddp', 'brokerage']
+    .forEach(function (id) {
+      var el = $(id);
+      el.addEventListener('input', function () { clearPreset(); render(); });
+      el.addEventListener('change', function () { clearPreset(); render(); });
+    });
+
+  /* ---------- restore from hash ---------- */
+  function restore() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (!h) { render(); return; }
+    var f;
+    try { f = JSON.parse(decodeURIComponent(h)); } catch (e) { render(); return; }
+    if (!f || !f.region) { render(); return; }
+    setRegion(f.region);
+    if (f.region === 'EU' && f.country) $('country').value = f.country;
+    if (f.goods != null) $('goods').value = f.goods;
+    if (f.shipping != null) $('shipping').value = f.shipping;
+    if (f.cats != null) $('cats').value = f.cats;
+    $('vatPrepaid').checked = !!f.vatPrepaid;
+    if (f.courierFee != null) $('courier').value = f.courierFee;
+    if (f.taricRate != null) $('taric').value = f.taricRate;
+    if (f.dutyRate != null) $('dutyRate').value = f.dutyRate;
+    $('ddp').checked = !!f.ddp;
+    if (f.brokerage != null) $('brokerage').value = f.brokerage;
+    render();
+  }
+
+  restore();
+  window.addEventListener('hashchange', restore);
+})();
+</script>
+
+<noscript>
+  <div style="max-width:1080px;margin:0 auto;padding:0 18px 40px;font-size:14px;color:#5b6478">
+    RealCheckout needs JavaScript to calculate. The rules it uses: EU €3 flat duty per different item type on consignments up to €150 (from 1 July 2026), plus a €2 Union handling fee per item type (from 1 November 2026); US duty applies to every parcel since the $800 de minimis ended on 29 August 2025.
+  </div>
+</noscript>
+</body>
+</html>
