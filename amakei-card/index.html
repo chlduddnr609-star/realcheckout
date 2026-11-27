@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수채화 편지 카드 — 봉투를 열면 감정에 맞는 이펙트가 터지는 메시지 카드</title>
+<meta name="description" content="다섯 가지 마음(감사·사랑·사과·축하·응원)을 골라 짧은 한마디를 손편지로 적고, 봉인된 봉투 링크로 보내는 수채화 메시지 카드. 서버 저장 없이 링크 안에만 담깁니다.">
+<meta name="theme-color" content="#f7f1e4">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f7f1e4'/%3E%3Cpath d='M16 25s-8-5-8-10.4A4.7 4.7 0 0 1 16 11a4.7 4.7 0 0 1 8 3.6C24 20 16 25 16 25z' fill='%23c07a5b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div class="wash" aria-hidden="true">
+  <span class="wash__blob wash__blob--a"></span>
+  <span class="wash__blob wash__blob--b"></span>
+  <span class="wash__blob wash__blob--c"></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="app" id="app" data-cat="thanks" data-mode="write">
+
+  <div class="intro">
+  <header class="hero">
+    <p class="hero__eyebrow"><span class="hero__mark" aria-hidden="true"></span>손으로 쓴 수채화 편지</p>
+    <h1 class="hero__title" id="heroTitle">봉투를 열면 감정에 맞는 이펙트가 터지는 수채화 메시지 카드</h1>
+    <p class="hero__sub" id="heroSub">마음을 고르고 짧은 한마디를 적으면, 편지가 봉투에 봉인되어 링크 하나가 돼요.</p>
+    <p class="hero__tag" id="heroTag" hidden>봉투를 열면 감정에 맞는 이펙트가 터지는 수채화 메시지 카드</p>
+  </header>
+
+  <nav class="picker" id="picker" aria-label="마음 고르기">
+    <button type="button" class="pill is-active" data-cat="thanks" aria-pressed="true"><i class="pill__dot" aria-hidden="true"></i><span>감사</span></button>
+    <button type="button" class="pill" data-cat="love" aria-pressed="false"><i class="pill__dot" aria-hidden="true"></i><span>사랑</span></button>
+    <button type="button" class="pill" data-cat="apology" aria-pressed="false"><i class="pill__dot" aria-hidden="true"></i><span>사과</span></button>
+    <button type="button" class="pill" data-cat="congrats" aria-pressed="false"><i class="pill__dot" aria-hidden="true"></i><span>축하</span></button>
+    <button type="button" class="pill" data-cat="cheer" aria-pressed="false"><i class="pill__dot" aria-hidden="true"></i><span>응원</span></button>
+  </nav>
+  </div>
+
+  <div class="board" id="board">
+
+  <section class="stage" id="stage" aria-label="편지 봉투와 카드">
+    <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+    <div class="cover" id="cover" aria-hidden="true">
+      <span class="cover__aura" id="coverAura"></span>
+      <span class="cover__bloom"></span>
+      <span class="cover__inn">
+        <span class="cover__word" id="coverWord">감사</span>
+        <span class="cover__stroke"></span>
+        <span class="cover__line" id="coverLine">고마운 마음을 담아</span>
+      </span>
+    </div>
+
+    <div class="letter" id="letter" data-state="closed">
+      <div class="envelope" id="envelope">
+
+        <div class="env-back" aria-hidden="true">
+          <span class="env-back__texture"></span>
+        </div>
+
+        <article class="card" id="card" aria-label="편지 카드">
+          <div class="card__art" id="cardArt" aria-hidden="true"></div>
+          <div class="card__veil" aria-hidden="true"></div>
+          <div class="card__body">
+            <div class="card__head">
+              <span class="card__dash" aria-hidden="true"></span>
+              <span class="card__cat" id="cardCat">감사</span>
+              <span class="card__dash card__dash--r" aria-hidden="true"></span>
+            </div>
+            <label class="sr-only" for="cardInput">편지 내용</label>
+            <textarea class="card__input" id="cardInput" maxlength="120" rows="5" spellcheck="false"
+                      placeholder="짧은 한마디를 적어 주세요" enterkeyhint="done"></textarea>
+            <div class="card__view" id="cardView" hidden aria-live="polite"></div>
+            <div class="card__foot" id="cardFoot" aria-hidden="true">마음을 담아</div>
+          </div>
+        </article>
+
+        <div class="env-front" aria-hidden="true">
+          <span class="env-front__l"></span>
+          <span class="env-front__r"></span>
+          <span class="env-front__b"></span>
+          <span class="env-front__fold"></span>
+        </div>
+
+        <div class="env-flap" id="flap" aria-hidden="true">
+          <span class="env-flap__face"></span>
+          <span class="env-flap__inner"></span>
+        </div>
+
+        <div class="env-post" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64" focusable="false">
+            <defs>
+              <path id="pmArc" d="M32 9a23 23 0 1 1 0 46a23 23 0 1 1 0-46"/>
+            </defs>
+            <circle cx="32" cy="32" r="23.4" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="32" cy="32" r="17.6" fill="none" stroke="currentColor" stroke-width="0.7"/>
+            <text font-size="5.4" letter-spacing="1.25" fill="currentColor" font-family="Georgia, serif">
+              <textPath href="#pmArc" startOffset="4%">WATERCOLOR POST</textPath>
+            </text>
+            <path d="M23 29.5h18M23 33h14M23 36.5h10" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="env-seal" id="seal" aria-hidden="true">
+          <span class="seal__disc">
+            <span class="seal__glyph" id="sealGlyph"></span>
+          </span>
+        </div>
+
+        <button type="button" class="env-open" id="openBtn">봉투 열어보기</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="hint" id="stageHint">봉투를 눌러 열어보세요</p>
+
+  <div class="actions" id="writeActions">
+    <div class="counter"><span id="counter">0</span> / 120 자</div>
+    <button type="button" class="btn btn--primary" id="doneBtn" disabled>
+      <span class="btn__label">완료</span>
+      <span class="btn__sub">봉인하고 링크 만들기</span>
+    </button>
+    <p class="note" id="doneNote">완료를 누르면 편지가 다시 봉투로 들어가 봉인되고, 감정에 맞는 이펙트와 공유 링크가 만들어져요.</p>
+  </div>
+
+  <section class="result" id="result" hidden aria-live="polite">
+    <p class="result__eyebrow">SEALED</p>
+    <h2 class="result__title" id="resultTitle">편지가 봉인되었어요</h2>
+    <p class="result__desc">아래 링크를 복사해 그대로 건네주세요. 받는 사람은 링크만 열면 편지를 볼 수 있어요.</p>
+    <div class="result__row">
+      <input class="result__input" id="linkInput" type="text" readonly aria-label="공유 링크">
+      <button type="button" class="btn btn--copy" id="copyBtn">복사</button>
+    </div>
+    <p class="result__hint" id="copyHint" role="status"></p>
+    <button type="button" class="btn btn--primary" id="previewBtn">받는 사람 화면으로 미리보기</button>
+    <button type="button" class="btn btn--ghost" id="resetBtn">새 편지 쓰기</button>
+  </section>
+
+  <div class="actions actions--view" id="viewActions" hidden>
+    <button type="button" class="btn btn--primary" id="replyBtn">
+      <span class="btn__label">나도 답장 쓰기</span>
+      <span class="btn__sub">같은 마음으로 새 편지 만들기</span>
+    </button>
+  </div>
+
+  <footer class="foot">
+    <p>편지 내용은 주소(URL) 안에만 담깁니다. 서버에 저장하지 않고, 이름·연락처도 받지 않아요.</p>
+    <p class="foot__mini">수채화 일러스트와 글씨체는 직접 만들거나 자유롭게 쓸 수 있는 것만 사용했어요.</p>
+  </footer>
+
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
